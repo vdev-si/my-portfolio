@@ -41,3 +41,6 @@ __screenshots__/
 node_modules/
 dist/
 .env.local
+
+# Exported profile photos for CV / Upwork / Fiverr (kept local)
+headshots/

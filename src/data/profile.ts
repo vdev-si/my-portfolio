@@ -14,6 +14,7 @@ export const profile: Profile = {
   role: 'Mobile Application Developer / Flutter Engineer',
   careerDirection: 'Applied AI Engineer / AI Integration Engineer',
   location: 'Phnom Penh, Cambodia',
+  availability: 'Open to freelance work',
 
   headline: {
     lead: 'Building Enterprise Mobile Experiences.',
@@ -32,9 +33,9 @@ export const profile: Profile = {
   telegram: 'https://t.me/mengvsl',
   photo: {
     src: 'images/profile.webp',
-    alt: 'Portrait of Meng Visal in round glasses and a beige jacket',
-    width: 512,
-    height: 512,
+    alt: 'Portrait of Meng Visal in round glasses and a white shirt',
+    width: 1024,
+    height: 1024,
   },
 
   resume: {
