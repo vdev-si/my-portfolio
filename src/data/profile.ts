@@ -32,7 +32,7 @@ export const profile: Profile = {
   telegram: 'https://t.me/mengvsl',
   photo: {
     src: 'images/profile.webp',
-    alt: 'Portrait of Meng Visal in round glasses and a beige jacket',
+    alt: 'Portrait of Meng Visal in round glasses and a white shirt',
     width: 512,
     height: 512,
   },
