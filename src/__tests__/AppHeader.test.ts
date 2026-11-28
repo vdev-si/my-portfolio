@@ -4,7 +4,7 @@ import AppHeader from '@/components/layout/AppHeader.vue'
 import { navItems } from '@/data/navigation'
 import { installMatchMedia } from '@/test/matchMedia'
 
-const DESKTOP = '(min-width: 48rem)'
+const DESKTOP = '(min-width: 64rem)'
 
 function mountHeader() {
   return mount(AppHeader, { attachTo: document.body })
@@ -28,7 +28,7 @@ describe('AppHeader', () => {
     const wrapper = mountHeader()
 
     expect(wrapper.find('nav').attributes('aria-label')).toBe('Primary')
-    const links = wrapper.findAll('nav a')
+    const links = wrapper.findAll('nav ul a')
     expect(links.map((a) => a.attributes('href'))).toEqual(navItems.map((item) => `#${item.id}`))
     expect(links.map((a) => a.text())).toEqual(navItems.map((item) => item.label))
     wrapper.unmount()
@@ -42,6 +42,16 @@ describe('AppHeader', () => {
     expect(logo.attributes('aria-label')).toBeUndefined()
     expect(logo.text()).toBe('Meng Visal')
     expect(logo.get('[data-initials]').text()).toBe('')
+    wrapper.unmount()
+  })
+
+  it('offers a "Hire me" call to action that goes to the contact section', () => {
+    const wrapper = mountHeader()
+    const ctas = wrapper.findAll('a').filter((a) => a.text().includes('Hire me'))
+
+    // One in the desktop bar, one at the bottom of the mobile menu.
+    expect(ctas).toHaveLength(2)
+    for (const cta of ctas) expect(cta.attributes('href')).toBe('#contact')
     wrapper.unmount()
   })
 
@@ -88,6 +98,31 @@ describe('AppHeader', () => {
       await toggle(wrapper).trigger('click')
 
       await wrapper.get('nav a[href="#skills"]').trigger('click')
+
+      expect(toggle(wrapper).attributes('aria-expanded')).toBe('false')
+      wrapper.unmount()
+    })
+
+    it('closes after the menu "Hire me" button is chosen', async () => {
+      const wrapper = mountHeader()
+      await toggle(wrapper).trigger('click')
+
+      await menu(wrapper).get('a[href="#contact"].hire-cta').trigger('click')
+
+      expect(toggle(wrapper).attributes('aria-expanded')).toBe('false')
+      wrapper.unmount()
+    })
+
+    it('dims the page while open and closes when the backdrop is tapped', async () => {
+      const wrapper = mountHeader()
+      expect(document.querySelector('.menu-scrim')).toBeNull()
+
+      await toggle(wrapper).trigger('click')
+      const scrim = document.querySelector<HTMLElement>('.menu-scrim')
+      expect(scrim).not.toBeNull()
+
+      scrim!.click()
+      await wrapper.vm.$nextTick()
 
       expect(toggle(wrapper).attributes('aria-expanded')).toBe('false')
       wrapper.unmount()

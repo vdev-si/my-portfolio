@@ -14,7 +14,7 @@ export const profile: Profile = {
   role: 'Mobile Application Developer / Flutter Engineer',
   careerDirection: 'Applied AI Engineer / AI Integration Engineer',
   location: 'Phnom Penh, Cambodia',
-  availability: 'Open to freelance work',
+  availability: 'Open to work',
 
   headline: {
     lead: 'Building Enterprise Mobile Experiences.',
@@ -27,7 +27,7 @@ export const profile: Profile = {
 
   // TODO: add an email address you are happy to publish, e.g. 'name@example.com'.
   email: undefined,
-  github: 'https://github.com/vdev-cmd',
+  github: 'https://github.com/vdev-si',
   // TODO: add your LinkedIn profile URL, e.g. 'https://www.linkedin.com/in/your-handle'.
   linkedin: undefined,
   telegram: 'https://t.me/mengvsl',
