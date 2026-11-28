@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
+import { ArrowUpRight } from '@lucide/vue'
 import ThemeToggle from '@/components/common/ThemeToggle.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useScrollSpy } from '@/composables/useScrollSpy'
 import { navItems, sectionIds } from '@/data/navigation'
@@ -9,7 +11,8 @@ import { profile } from '@/data/profile'
 const MENU_ID = 'primary-menu'
 
 const { activeId } = useScrollSpy(sectionIds)
-const isDesktop = useMediaQuery('(min-width: 48rem)')
+// The full link row plus the call to action needs ~1024px; below that the burger menu is used.
+const isDesktop = useMediaQuery('(min-width: 64rem)')
 
 const menuOpen = ref(false)
 const headerEl = useTemplateRef<HTMLElement>('header')
@@ -113,7 +116,7 @@ onScopeDispose(() => {
     <div class="page-container flex h-(--header-h) items-center gap-4">
       <a
         href="#home"
-        class="group flex items-center gap-2.5 rounded-lg font-semibold tracking-tight"
+        class="group flex shrink-0 items-center gap-2.5 rounded-lg font-semibold tracking-tight whitespace-nowrap"
         @click="closeMenu()"
       >
         <!-- The monogram is generated content, so the link's name is just the visible site name. -->
@@ -128,12 +131,18 @@ onScopeDispose(() => {
       </a>
 
       <!-- DOM order: actions before the menu so the open menu follows its toggle button. -->
-      <div class="ml-auto flex items-center gap-1 md:order-3 md:ml-0">
+      <div class="ml-auto flex items-center gap-1 lg:order-3 lg:ml-2">
         <ThemeToggle />
+        <div class="ml-1 hidden lg:block">
+          <BaseButton href="#contact" size="sm" class="hire-cta">
+            Hire me
+            <ArrowUpRight aria-hidden="true" />
+          </BaseButton>
+        </div>
         <button
           ref="toggle"
           type="button"
-          class="burger inline-flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-fg md:hidden"
+          class="burger inline-flex size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-fg lg:hidden"
           :class="{ 'is-open': menuOpen }"
           :aria-expanded="menuOpen"
           :aria-controls="MENU_ID"
@@ -149,49 +158,75 @@ onScopeDispose(() => {
         </button>
       </div>
 
-      <nav aria-label="Primary" class="md:order-2 md:ml-auto">
-        <ul
+      <nav aria-label="Primary" class="lg:order-2 lg:ml-auto">
+        <!-- Mobile: a panel under the bar (links, then the call to action). Desktop: an inline row. -->
+        <div
           :id="MENU_ID"
-          ref="list"
-          class="absolute inset-x-0 top-full flex-col gap-1 border-b border-line bg-bg p-4 shadow-lg md:relative md:flex md:flex-row md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+          class="menu-panel absolute inset-x-0 top-full flex-col gap-3 rounded-b-2xl border-b border-line bg-bg p-4 shadow-lg lg:relative lg:flex lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
           :class="menuOpen ? 'menu-open flex' : 'hidden'"
-          @pointerleave="hoveredId = undefined"
+          :style="{ '--nav-count': navItems.length }"
         >
-          <!-- Desktop: one pill that glides to the hovered or active link -->
-          <li
-            class="nav-indicator pointer-events-none absolute inset-y-0 left-0 hidden rounded-full bg-surface ring-1 ring-line md:block"
-            :style="{
-              width: `${indicator.width}px`,
-              transform: `translateX(${indicator.x}px)`,
-              opacity: indicator.visible ? 1 : 0,
-            }"
-            aria-hidden="true"
-          />
-          <li
-            v-for="(item, index) in navItems"
-            :key="item.id"
-            class="nav-item relative"
-            :style="{ '--i': index }"
+          <ul
+            ref="list"
+            class="relative flex flex-col gap-1 lg:flex-row"
+            @pointerleave="hoveredId = undefined"
           >
-            <a
-              :href="`#${item.id}`"
-              :aria-current="activeId === item.id ? 'location' : undefined"
-              class="relative block rounded-md px-3 py-3 text-sm font-medium text-muted transition-colors duration-200 hover:text-fg aria-[current=location]:bg-surface aria-[current=location]:text-fg md:rounded-full md:py-2 md:aria-[current=location]:bg-transparent md:aria-[current=location]:text-primary-ink"
-              @pointerenter="hoveredId = item.id"
-              @focus="hoveredId = item.id"
-              @blur="hoveredId = undefined"
-              @click="closeMenu()"
+            <!-- Desktop: one pill that glides to the hovered or active link -->
+            <li
+              class="nav-indicator pointer-events-none absolute inset-y-0 left-0 hidden rounded-full bg-surface ring-1 ring-line lg:block"
+              :style="{
+                width: `${indicator.width}px`,
+                transform: `translateX(${indicator.x}px)`,
+                opacity: indicator.visible ? 1 : 0,
+              }"
+              aria-hidden="true"
+            />
+            <li
+              v-for="(item, index) in navItems"
+              :key="item.id"
+              class="nav-item relative"
+              :style="{ '--i': index }"
             >
-              {{ item.label }}
-            </a>
-          </li>
-        </ul>
+              <a
+                :href="`#${item.id}`"
+                :aria-current="activeId === item.id ? 'location' : undefined"
+                class="relative flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-muted transition-colors duration-200 hover:bg-surface hover:text-fg aria-[current=location]:bg-surface aria-[current=location]:text-fg lg:rounded-full lg:py-2 lg:text-sm lg:hover:bg-transparent lg:aria-[current=location]:bg-transparent lg:aria-[current=location]:text-primary-ink"
+                @pointerenter="hoveredId = item.id"
+                @focus="hoveredId = item.id"
+                @blur="hoveredId = undefined"
+                @click="closeMenu()"
+              >
+                {{ item.label }}
+                <!-- Mobile: a small marker beside the section being read -->
+                <span
+                  v-if="activeId === item.id"
+                  class="size-1.5 rounded-full bg-primary lg:hidden"
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          </ul>
+          <BaseButton href="#contact" class="hire-cta w-full lg:hidden" @click="closeMenu()">
+            Hire me
+            <ArrowUpRight aria-hidden="true" />
+          </BaseButton>
+        </div>
       </nav>
     </div>
 
     <!-- Reading progress -->
     <span class="scroll-progress" aria-hidden="true" />
   </header>
+
+  <!-- Dims the page behind the open mobile menu; tapping it closes the menu. -->
+  <Transition name="scrim">
+    <div
+      v-if="menuOpen"
+      class="menu-scrim fixed inset-x-0 top-(--header-h) bottom-0 z-30 lg:hidden"
+      aria-hidden="true"
+      @click="closeMenu()"
+    />
+  </Transition>
 </template>
 
 <style scoped>
@@ -230,7 +265,7 @@ onScopeDispose(() => {
 }
 
 /* Desktop links fade up one after another */
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   .nav-item {
     animation: item-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(0.15s + var(--i) * 45ms);
@@ -308,6 +343,42 @@ onScopeDispose(() => {
 .is-open .burger-bar:nth-child(3) {
   bottom: calc(50% - 1px);
   transform: rotate(-45deg);
+}
+
+/* "Hire me": a soft glow so the one call to action in the bar reads as primary */
+.hire-cta {
+  box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--primary) 70%, transparent);
+}
+
+.hire-cta :deep(svg) {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hire-cta:hover :deep(svg) {
+  transform: translate(2px, -2px);
+}
+
+/* Mobile menu: a slightly frosted page behind the open panel */
+.menu-scrim {
+  background: rgb(2 6 23 / 0.35);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.scrim-enter-active,
+.scrim-leave-active {
+  transition: opacity 0.25s ease;
+}
+
+.scrim-enter-from,
+.scrim-leave-to {
+  opacity: 0;
+}
+
+/* Mobile CTA cascades in after the links */
+.menu-open .hire-cta {
+  animation: item-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--nav-count, 7) * 35ms);
 }
 
 /* Thin gradient bar along the bottom edge that fills as the page is read */
