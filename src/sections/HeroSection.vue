@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Download } from '@lucide/vue'
+import { ArrowRight, Download, MapPin } from '@lucide/vue'
 import { useTemplateRef } from 'vue'
 import { gsap, motion, SplitText } from '@/animations/gsap'
 import FloatingGlyphs from '@/components/common/FloatingGlyphs.vue'
@@ -170,36 +170,44 @@ useGsap(section, ({ desktop }, el) => {
       -->
       <div data-hero-visual>
         <div data-hero-scene class="tilt-scene">
-          <aside ref="card" aria-label="Professional focus" class="tilt-card card p-6 md:p-8">
+          <aside ref="card" aria-label="Professional focus" class="tilt-card card p-3 md:p-4">
             <div class="tilt-glare" aria-hidden="true" />
 
-            <div class="tilt-layer flex items-center gap-5" style="--z: 32px">
-              <div class="portrait shrink-0">
-                <img
-                  v-if="profile.photo"
-                  :src="assetUrl(profile.photo.src)"
-                  :alt="profile.photo.alt"
-                  :width="profile.photo.width"
-                  :height="profile.photo.height"
-                  fetchpriority="high"
-                  decoding="async"
-                  class="portrait-img object-cover"
-                />
-                <div
-                  v-else
-                  class="portrait-img grid place-items-center bg-linear-to-br from-primary-solid to-accent font-mono text-2xl font-bold text-white"
-                  aria-hidden="true"
-                >
-                  {{ profile.initials }}
-                </div>
+            <!-- A still, framed headshot: name and location sit on the photo like a press card. -->
+            <figure class="portrait tilt-layer" style="--z: 32px">
+              <img
+                v-if="profile.photo"
+                :src="assetUrl(profile.photo.src)"
+                :alt="profile.photo.alt"
+                :width="profile.photo.width"
+                :height="profile.photo.height"
+                fetchpriority="high"
+                decoding="async"
+                class="portrait-img"
+              />
+              <div
+                v-else
+                class="portrait-img grid place-items-center bg-linear-to-br from-primary-solid to-accent font-mono text-5xl font-bold text-white"
+                aria-hidden="true"
+              >
+                {{ profile.initials }}
               </div>
-              <div>
-                <p class="font-semibold">{{ profile.name }}</p>
-                <p class="text-sm text-muted">{{ profile.location }}</p>
-              </div>
-            </div>
 
-            <dl class="tilt-layer mt-8 space-y-6" style="--z: 12px">
+              <p v-if="profile.availability" class="portrait-status">
+                <span class="status-dot" aria-hidden="true" />
+                {{ profile.availability }}
+              </p>
+
+              <figcaption class="portrait-caption">
+                <span class="block text-lg leading-tight font-semibold">{{ profile.name }}</span>
+                <span class="mt-1 flex items-center gap-1.5 text-sm text-white/85">
+                  <MapPin class="size-3.5" aria-hidden="true" />
+                  {{ profile.location }}
+                </span>
+              </figcaption>
+            </figure>
+
+            <dl class="tilt-layer mt-6 space-y-6 px-3 pb-3 md:px-4 md:pb-4" style="--z: 12px">
               <div>
                 <dt class="font-mono text-xs font-medium text-accent">
                   // professional experience
@@ -321,18 +329,89 @@ useGsap(section, ({ desktop }, el) => {
   );
 }
 
+/* ---------- Portrait: a still, framed headshot (no float, halo or depth effects) ---------- */
 .portrait {
-  width: 7rem;
-  height: 7rem;
+  position: relative;
+  aspect-ratio: 6 / 5;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--surface-raised);
+  outline: 1px solid color-mix(in oklab, var(--primary) 22%, var(--line));
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-color) / 0.08),
+    0 24px 48px -24px rgb(var(--shadow-color) / 0.55);
 }
 
-/* A still, framed headshot: no float, halo or depth effects on the photo itself. */
 .portrait-img {
   width: 100%;
   height: 100%;
-  border-radius: 1.5rem;
-  border: 3px solid var(--surface);
-  outline: 1px solid var(--line-strong);
-  box-shadow: 0 12px 28px -14px rgb(var(--shadow-color) / 0.45);
+  object-fit: cover;
+  /* Keep the head in frame when the square photo is cropped to the card's ratio. */
+  object-position: 50% 22%;
+}
+
+/* Bottom scrim so the caption reads on any photo, light or dark. */
+.portrait-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3rem 1.25rem 1rem;
+  color: #fff;
+  background: linear-gradient(
+    to bottom,
+    rgb(2 6 23 / 0),
+    rgb(2 6 23 / 0.42) 50%,
+    rgb(2 6 23 / 0.78)
+  );
+  text-shadow: 0 1px 2px rgb(2 6 23 / 0.35);
+}
+
+.portrait-status {
+  position: absolute;
+  top: 0.875rem;
+  left: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem 0.375rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #0f172a;
+  background: rgb(255 255 255 / 0.85);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  box-shadow: 0 6px 16px -8px rgb(2 6 23 / 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.status-dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: #16a34a;
+}
+
+.status-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: status-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes status-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot::after {
+    animation: none;
+  }
 }
 </style>

@@ -87,6 +87,25 @@ describe('HeroSection', () => {
     expect(wrapper.get('aside img').classes()).toContain('portrait-img')
   })
 
+  it('captions the photo with the name and location', () => {
+    const caption = mount(HeroSection).get('aside figure figcaption')
+    expect(caption.text()).toContain(profile.name)
+    expect(caption.text()).toContain(profile.location)
+  })
+
+  it('shows the availability badge only when it is set', () => {
+    const availability = profile.availability
+    try {
+      profile.availability = 'Open to freelance work'
+      expect(mount(HeroSection).get('.portrait-status').text()).toBe('Open to freelance work')
+
+      profile.availability = undefined
+      expect(mount(HeroSection).find('.portrait-status').exists()).toBe(false)
+    } finally {
+      profile.availability = availability
+    }
+  })
+
   it('shows initials when no photo is configured', () => {
     const photo = profile.photo
     profile.photo = undefined

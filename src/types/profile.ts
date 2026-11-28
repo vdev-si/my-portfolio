@@ -20,6 +20,8 @@ export interface Profile {
   role: string
   careerDirection: string
   location: string
+  /** Short availability note shown on the hero photo (e.g. "Open to freelance work"). Leave undefined to hide it. */
+  availability?: string
   headline: { lead: string; accent: string }
   intro: string
   contactIntro: string
